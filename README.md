@@ -1,50 +1,42 @@
-# Behavioral Modeling of a Parameterized FIFO in Verilog
+# FIFO in Verilog
 
-## Overview
-Design and test a parameterized FIFO (First In, First Out) queue in Verilog.  
-The FIFO must support configurable word length and depth, provide basic push and pop functionality, and expose correct **FULL** and **EMPTY** status signals. Include a self-checking testbench and show output waveforms.
+A first-in, first-out queue written in Verilog, with a testbench that checks it.
+You can set the word size and the depth.
 
-## Parameters
-1. `WL` Word length in bits of each entry  
-2. `N`  Depth of the FIFO in number of words
+## Files
 
-## Interface
-* `CLK`  Clock input  
-* `PUSH` Control signal to write data into the FIFO  
-* `POP`  Control signal to read data from the FIFO  
-* `din [WL-1:0]` Data input to be written on `PUSH`  
-* `dout [WL-1:0]` Data output read on `POP`  
-* `FULL` Asserted when the FIFO cannot accept more data  
-* `EMPTY` Asserted when the FIFO contains no data
+- `FIFO.v` is the FIFO itself.
+- `tb_FIFO.v` is the testbench. It runs the push/pop sequence from the assignment, then some extra pushes and pops, and compares every value that comes out against what should come out.
 
-## Required Behavior
-1. On `PUSH`, if the FIFO is not full, write `din` to the **tail** of the FIFO  
-2. On `POP`, if the FIFO is not empty, present the **head** data on `dout`  
-3. Support **simultaneous** `PUSH` and `POP` when the FIFO is neither full nor empty  
-4. `FULL` and `EMPTY` must always reflect the true state of the queue
+## Settings
 
-## Deliverables
-* Verilog source code for a **parameterized** FIFO module  
-* Verilog **testbench** that exercises the FIFO and prints checks  
-* Output waveforms demonstrating correct operation
+- `WL` is the number of bits in each word (default 4).
+- `N` is how many words the FIFO holds (default 4). Any depth works, not just powers of two.
 
-## Test Configuration
-* `WL = 4`  
-* `N  = 4`
+## Signals
 
-## Operation Sequence to Apply with WL =4 , N =4 
-1. PUSH 3  
-2. PUSH 4  
-3. POP  
-4. PUSH 7  
-5. PUSH 6  
-6. PUSH 2  
-7. PUSH 1  
-8. POP  
-9. POP  
-10. POP  
-11. POP  
-12. POP
+- `PUSH` writes `din` into the FIFO, unless it is `FULL`.
+- `POP` puts the oldest word on `dout`, unless it is `EMPTY`.
+- `PUSH` and `POP` together do both in the same clock cycle.
 
+## Run it
 
-#### Submission must include the output waveforms 
+You need [Icarus Verilog](https://steveicarus.github.io/iverilog/).
+
+```
+iverilog -o fifo_sim FIFO.v tb_FIFO.v
+vvp fifo_sim
+```
+
+It prints `tb_FIFO: PASS` when everything matches, and stops with an error if anything doesn't.
+
+To try another depth, for example 5:
+
+```
+iverilog -Ptb_FIFO.N=5 -o fifo_sim FIFO.v tb_FIFO.v
+vvp fifo_sim
+```
+
+## Test sequence (WL = 4, N = 4)
+
+PUSH 3, PUSH 4, POP, PUSH 7, PUSH 6, PUSH 2, PUSH 1, then POP five times.
