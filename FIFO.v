@@ -31,12 +31,12 @@ wire pop_enable = POP && !EMPTY; // Pop when not empty
 always @(posedge CLK) begin
     if (push_enable) begin
         FIFO_mem[w_ptr] <= din; // Write data to memory
-        w_ptr <= w_ptr + 1;     // Increment write pointer
+        w_ptr <= (w_ptr == N - 1) ? 0 : w_ptr + 1;     // Increment write pointer
     end
 // Read data from memory
     if (pop_enable) begin
         dout <= FIFO_mem[r_ptr];
-        r_ptr <= r_ptr + 1; // Increment read pointer
+        r_ptr <= (r_ptr == N - 1) ? 0 : r_ptr + 1; // Increment read pointer
     end
 
 // Update count
